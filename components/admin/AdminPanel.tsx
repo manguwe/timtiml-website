@@ -7,9 +7,10 @@ import type { Post, SiteContent } from '@/lib/site-content';
 import { ContentEditor } from './ContentEditor';
 import { FilesEditor } from './FilesEditor';
 import { JournalEditor } from './JournalEditor';
+import { VaultPanel } from './VaultPanel';
 
 interface AdminData { items: PortfolioItem[]; posts: Post[]; content: SiteContent; storage: { ok: boolean; message: string } }
-const TABS = ['Website text', 'Journal', 'Pictures & documents'] as const;
+const TABS = ['Website text', 'Journal', 'Pictures & documents', 'Keys & secrets'] as const;
 type Tab = (typeof TABS)[number];
 
 /** The whole "manage my site" screen. Log in, then edit text, post updates, upload pictures and documents — no code. */
@@ -101,6 +102,7 @@ export function AdminPanel() {
             <div className={tab === 'Pictures & documents' ? '' : 'hidden'}>
               <FilesEditor items={data.items.filter((i) => i.kind !== 'post')} onChanged={load} />
             </div>
+            {tab === 'Keys & secrets' && <VaultPanel />}
           </>
         )}
       </div>

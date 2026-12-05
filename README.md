@@ -9,7 +9,7 @@ Home (profile picture, who I am, **what I offer**, latest updates) · About (bio
 
 ## Managing the site (no code)
 
-Open **`your-site.vercel.app/admin`**, log in, and use the three tabs:
+Open **`your-site.vercel.app/admin`**, log in, and use the tabs:
 
 **Website text** — edit every piece of text visitors read, then press **Save changes**:
 * *Home*: the line above your name, tagline, intro, the "Who I am" cards
@@ -22,6 +22,15 @@ Open **`your-site.vercel.app/admin`**, log in, and use the three tabs:
 **Journal** — post an update: title, date, what happened, and as many pictures as you like. Edit or delete posts any time. They show on the Journal page (newest first) and the latest three show on the home page.
 
 **Pictures & documents** — profile picture (replaces the "TIM timL" badge), gallery pictures with captions, and certificates / other documents (certificates also appear on the home page and in your CV).
+
+**Keys & secrets** — a private notebook for API keys, secret keys, public keys, account IDs and website links:
+* It asks for your password **again** before it opens, and re-locks itself after 15 minutes (or press **Lock now**).
+* Everything is **encrypted before it is saved** (AES-256-GCM, key made from your password). Even though stored files have web addresses, the vault file is unreadable without your password. It is kept in a separate file from the public site data and is never shown on any public page.
+* Values are hidden in the list (only the last 4 characters). Press **Reveal** or **Copy** when you need one.
+* **Backup (JSON)** downloads everything as a file — keep that somewhere safe, and delete it after use.
+* The vault is a place to *keep track* of keys. Keys the website itself needs (`ADMIN_SECRET`, the Blob token) must stay in Vercel → Environment Variables — never put those two in the vault.
+* If you change `ADMIN_SECRET`, the old vault can no longer be opened. To avoid that, set `VAULT_KEY` (any long passphrase) once in Vercel and never change it.
+* Use a long admin password (16+ characters): it is also what protects the vault. Keep banking details and card numbers out of it.
 
 ### Your CV
 
@@ -48,6 +57,8 @@ Node 20.9+ is required.
 
 ## Good to know
 
+* Public pages are rendered fresh on every visit, so a save, upload or delete in the admin shows on the very next refresh (no waiting for a cache).
+* If the admin's top banner is **red**, it tells you what to fix. The most common cause is a Blob store created as **Private** — create a **Public** one (Vercel → Storage), connect it, and Redeploy. The site never overwrites your saved data when it can't read it.
 * Starting text lives in `data/content.json`. Once you save from the admin, your edited version is used instead.
 * Uploads are stored in Vercel Blob. Pictures are shrunk in your browser before uploading; documents can be up to 4 MB.
 * Anything typed in the admin is shown as plain text (never as code), links must start with `https://`, and over-long text is trimmed.

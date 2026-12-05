@@ -45,7 +45,9 @@ async function readDoc(): Promise<{ doc: Doc; urls: string[] }> {
   if (!blobs.length) return { doc: EMPTY_DOC(), urls: [] };
   const newest = [...blobs].sort((a, b) => +new Date(b.uploadedAt) - +new Date(a.uploadedAt))[0];
   const res = await fetch(newest.url, { cache: 'no-store' });
-  const raw = res.ok ? ((await res.json()) as Partial<Doc>) : {};
+  // Never treat a failed download as "empty": the next save would then overwrite your real data with nothing.
+  if (!res.ok) throw new Error(`Could not download the saved site data (HTTP ${res.status}). The Blob store may be set to Private.`);
+  const raw = (await res.json()) as Partial<Doc>;
   const doc: Doc = {
     version: 2,
     items: (Array.isArray(raw.items) ? raw.items : []).filter((i) => ['gallery', 'document', 'profile', 'post'].includes(i.kind)),
@@ -106,7 +108,9 @@ export async function getSite(): Promise<Site> {
       posts: [...doc.posts].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)),
       portfolio: group(doc.items),
     };
-  } catch {
+  } catch (e) {
+    // Visible in Vercel → Logs, so a problem is never silent.
+    console.error('getSite: could not read saved data —', e instanceof Error ? e.message : e);
     return { content: DEFAULT_CONTENT, posts: [], portfolio: EMPTY_PORTFOLIO };
   }
 }
@@ -116,7 +120,14 @@ export async function storageStatus(): Promise<{ ok: boolean; message: string }>
   const token = blobToken();
   if (!token) return { ok: false, message: 'No storage key found. In Vercel → Settings → Environment Variables there must be a variable ending in _READ_WRITE_TOKEN (created when you connect the Blob store). After adding or changing it, Redeploy.' };
   try {
-    await list({ limit: 1, token });
+    const { blobs } = await list({ prefix: PREFIX, limit: 5, token });
+    if (blobs.length) {
+      const newest = [...blobs].sort((a, b) => +new Date(b.uploadedAt) - +new Date(a.uploadedAt))[0];
+      const res = await fetch(newest.url, { cache: 'no-store' });
+      if (!res.ok) {
+        return { ok: false, message: `Files are being saved, but the website cannot read them back (HTTP ${res.status}). This almost always means the Blob store was created as PRIVATE. In Vercel → Storage create a new Blob store set to PUBLIC, connect it to this project, then Redeploy.` };
+      }
+    }
     return { ok: true, message: 'Storage is connected.' };
   } catch (e) {
     const detail = e instanceof Error ? e.message.slice(0, 200) : 'unknown error';

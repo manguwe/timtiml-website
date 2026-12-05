@@ -386,3 +386,7 @@
 @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } .tabs button { flex: 1 1 auto; } }
 .admin-sub { color: #fff; font-size: 1rem; margin: 1.4rem 0 0.8rem; }
 .cv-link { color: var(--cyan); font-size: 0.8rem; align-self: center; margin-left: 0.5rem; text-decoration: none; }
+
+/* ── Vault ── */
+.vault-value { display: block; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; font-family: 'Courier New', monospace; font-size: 0.85rem; color: var(--green); word-break: break-all; }
+.vault-link { display: inline-block; padding: 8px 12px; border-radius: 8px; text-decoration: none; font-size: 0.75rem; font-weight: 700; }

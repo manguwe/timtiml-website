@@ -9,8 +9,8 @@ import './globals.css';
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
-// Pages are rebuilt at most once a minute, and instantly whenever you upload something in /admin.
-export const revalidate = 60;
+// Always show the latest saved text, pictures and posts the moment you save them in /admin (no waiting, no stale copy).
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
