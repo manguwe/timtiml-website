@@ -32,6 +32,13 @@ Open **`your-site.vercel.app/admin`**, log in, and use the tabs:
 * If you change `ADMIN_SECRET`, the old vault can no longer be opened. To avoid that, set `VAULT_KEY` (any long passphrase) once in Vercel and never change it.
 * Use a long admin password (16+ characters): it is also what protects the vault. Keep banking details and card numbers out of it.
 
+**App downloads** — publish your mobile app to the website automatically:
+* Put an **App ID** (e.g. `tim-pos`) on a project in *Website text → Projects*. That project then shows a **Download the app** box: latest version, date, size, release notes, install steps, a SHA-256 checksum and earlier versions.
+* Your app's GitHub Actions workflow uploads each successful build by itself — nothing is sent over WhatsApp by hand. Ready-made files and a step-by-step guide are in **`ci-templates/`** (`release.yml`, `publish-release.mjs`, `README.md`).
+* Needs one extra Vercel variable, `RELEASE_TOKEN` (30+ random characters). It can only add a build to the website — nothing else. The newest 10 builds per app are kept; older files are deleted automatically.
+* Your app can also check for updates by calling `/api/releases?app=tim-pos` (public, no login).
+* This tab lists the published builds and lets you delete one.
+
 ### Your CV
 
 There is nothing to upload. **/cv** is generated from the same content as the website, so whenever you edit the site, the CV is up to date. Press **Export as PDF** → in the print window choose **Save as PDF**. The CV includes: name and contact details, profile, education, technical skills, projects (the ones marked "Include in my CV"), certificates, interests and career objective.

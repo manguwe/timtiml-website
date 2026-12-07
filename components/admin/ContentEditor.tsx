@@ -39,7 +39,7 @@ export function ContentEditor({ initial, onSaved }: { initial: SiteContent; onSa
     }
   }
 
-  const blankProject = () => ({ id: `project-${Date.now()}`, icon: '🚀', status: 'In development' as const, title: 'New project', desc: '', role: '', collaborator: '', features: [], meta: [], links: [], inCv: true });
+  const blankProject = () => ({ id: `project-${Date.now()}`, icon: '🚀', status: 'In development' as const, title: 'New project', desc: '', role: '', collaborator: '', features: [], meta: [], links: [], inCv: true, appId: '' });
 
   return (
     <div className="admin-section">
@@ -142,6 +142,7 @@ export function ContentEditor({ initial, onSaved }: { initial: SiteContent; onSa
                 <Field label="Your role" value={p.role} onChange={(v) => edit({ ...c, projects: setAt(c.projects, i, { ...p, role: v }) })} />
               </div>
               <Field label="Worked with (optional)" value={p.collaborator} onChange={(v) => edit({ ...c, projects: setAt(c.projects, i, { ...p, collaborator: v }) })} />
+              <Field label="App ID for downloads (optional)" value={p.appId} placeholder="e.g. tim-pos" hint="Fill this in to show a Download box on this project. Use the same ID in your GitHub Actions workflow (see the Apps tab)." onChange={(v) => edit({ ...c, projects: setAt(c.projects, i, { ...p, appId: v }) })} />
               <Field label="Description" multiline value={p.desc} onChange={(v) => edit({ ...c, projects: setAt(c.projects, i, { ...p, desc: v }) })} />
               <StringList label="Key features" items={p.features} onChange={(v) => edit({ ...c, projects: setAt(c.projects, i, { ...p, features: v }) })} addLabel="+ Add feature" />
               <StringList label="Technology / labels" items={p.meta} onChange={(v) => edit({ ...c, projects: setAt(c.projects, i, { ...p, meta: v }) })} addLabel="+ Add label" />

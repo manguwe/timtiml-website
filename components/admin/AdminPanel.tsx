@@ -3,14 +3,15 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import type { PortfolioItem } from '@/lib/portfolio';
-import type { Post, SiteContent } from '@/lib/site-content';
+import type { Post, Release, SiteContent } from '@/lib/site-content';
 import { ContentEditor } from './ContentEditor';
 import { FilesEditor } from './FilesEditor';
 import { JournalEditor } from './JournalEditor';
+import { AppsPanel } from './AppsPanel';
 import { VaultPanel } from './VaultPanel';
 
-interface AdminData { items: PortfolioItem[]; posts: Post[]; content: SiteContent; storage: { ok: boolean; message: string } }
-const TABS = ['Website text', 'Journal', 'Pictures & documents', 'Keys & secrets'] as const;
+interface AdminData { items: PortfolioItem[]; posts: Post[]; releases: Release[]; releaseTokenSet: boolean; content: SiteContent; storage: { ok: boolean; message: string } }
+const TABS = ['Website text', 'Journal', 'Pictures & documents', 'App downloads', 'Keys & secrets'] as const;
 type Tab = (typeof TABS)[number];
 
 /** The whole "manage my site" screen. Log in, then edit text, post updates, upload pictures and documents — no code. */
@@ -102,6 +103,7 @@ export function AdminPanel() {
             <div className={tab === 'Pictures & documents' ? '' : 'hidden'}>
               <FilesEditor items={data.items.filter((i) => i.kind !== 'post')} onChanged={load} />
             </div>
+            {tab === 'App downloads' && <AppsPanel releases={data.releases} tokenSet={data.releaseTokenSet} onChanged={load} />}
             {tab === 'Keys & secrets' && <VaultPanel />}
           </>
         )}

@@ -1,6 +1,6 @@
 import { del, list, put } from '@vercel/blob';
 import { blobToken } from '@/lib/server/blob-token';
-import { DEFAULT_CONTENT, sanitizeContent, type Post, type SiteContent } from '@/lib/site-content';
+import { DEFAULT_CONTENT, sanitizeContent, type Post, type Release, type SiteContent } from '@/lib/site-content';
 
 /** Everything you upload from /admin is described by one of these. */
 export type ItemKind = 'gallery' | 'document' | 'profile' | 'post';
@@ -32,10 +32,11 @@ export interface Doc {
   items: PortfolioItem[];
   content: Partial<SiteContent> | null;
   posts: Post[];
+  releases: Release[];
 }
 
 const PREFIX = 'portfolio/manifest';
-const EMPTY_DOC = (): Doc => ({ version: 2, items: [], content: null, posts: [] });
+const EMPTY_DOC = (): Doc => ({ version: 2, items: [], content: null, posts: [], releases: [] });
 
 /**
  * Every change writes a NEW file (random name) and removes the old one, so visitors never see a stale CDN copy.
@@ -53,6 +54,7 @@ async function readDoc(): Promise<{ doc: Doc; urls: string[] }> {
     items: (Array.isArray(raw.items) ? raw.items : []).filter((i) => ['gallery', 'document', 'profile', 'post'].includes(i.kind)),
     content: raw.content && typeof raw.content === 'object' ? raw.content : null,
     posts: Array.isArray(raw.posts) ? raw.posts : [],
+    releases: Array.isArray(raw.releases) ? raw.releases : [],
   };
   return { doc, urls: blobs.map((b) => b.url) };
 }
@@ -92,7 +94,7 @@ export function group(items: PortfolioItem[]): Portfolio {
   };
 }
 
-export interface Site { content: SiteContent; posts: Post[]; portfolio: Portfolio }
+export interface Site { content: SiteContent; posts: Post[]; portfolio: Portfolio; releases: Release[] }
 
 const EMPTY_PORTFOLIO: Portfolio = { profile: null, gallery: [], certificates: [], documents: [] };
 
@@ -107,11 +109,12 @@ export async function getSite(): Promise<Site> {
       content: sanitizeContent(doc.content ?? {}, DEFAULT_CONTENT),
       posts: [...doc.posts].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)),
       portfolio: group(doc.items),
+      releases: [...doc.releases].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
     };
   } catch (e) {
     // Visible in Vercel → Logs, so a problem is never silent.
     console.error('getSite: could not read saved data —', e instanceof Error ? e.message : e);
-    return { content: DEFAULT_CONTENT, posts: [], portfolio: EMPTY_PORTFOLIO };
+    return { content: DEFAULT_CONTENT, posts: [], portfolio: EMPTY_PORTFOLIO, releases: [] };
   }
 }
 

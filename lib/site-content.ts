@@ -16,6 +16,14 @@ export interface Project {
   id: string; icon: string; status: ProjectStatus; title: string; desc: string;
   role: string; collaborator: string; features: string[]; meta: string[];
   links: { label: string; href: string }[]; inCv: boolean;
+  /** Matches the app id used by the automatic app publishing (e.g. "tim-pos"). Empty = no download box. */
+  appId: string;
+}
+
+/** One published build of an app (added automatically by GitHub Actions through /api/releases). */
+export interface Release {
+  id: string; app: string; version: string; notes: string; url: string; size: number;
+  sha256: string; platform: string; publishedAt: string;
 }
 export interface Education { level: string; title: string; school: string; areas: string[] }
 export interface Offer { icon: string; title: string; text: string }
@@ -87,6 +95,7 @@ export function sanitizeContent(input: unknown, base: SiteContent = DEFAULT_CONT
             features: strList(p.features, 20, 200), meta: strList(p.meta, 10, 60),
             links: list(p.links, 6, (l) => { const o = obj(l); const href = url(o.href); return href ? { label: str(o.label, 40) || 'Link', href } : null; }),
             inCv: p.inCv !== false,
+            appId: str(p.appId, 40).toLowerCase().replace(/[^a-z0-9-]/g, ''),
           };
         })
       : base.projects,

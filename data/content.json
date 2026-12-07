@@ -200,7 +200,8 @@
     }
    ],
    "id": "campus-crib",
-   "inCv": true
+   "inCv": true,
+   "appId": ""
   },
   {
    "icon": "💰",
@@ -227,7 +228,8 @@
     }
    ],
    "id": "student-hub--sh",
-   "inCv": true
+   "inCv": true,
+   "appId": ""
   },
   {
    "icon": "🧾",
@@ -248,7 +250,8 @@
    "meta": [],
    "links": [],
    "id": "retail-point-of-sale-management-system",
-   "inCv": true
+   "inCv": true,
+   "appId": "tim-pos"
   },
   {
    "icon": "🌾",
@@ -267,7 +270,8 @@
    "meta": [],
    "links": [],
    "id": "agrimobi-ai",
-   "inCv": true
+   "inCv": true,
+   "appId": ""
   },
   {
    "icon": "🎓",
@@ -288,7 +292,8 @@
    "meta": [],
    "links": [],
    "id": "eden-university-examination-eligibility",
-   "inCv": true
+   "inCv": true,
+   "appId": ""
   },
   {
    "icon": "📱",
@@ -301,7 +306,8 @@
    "meta": [],
    "links": [],
    "id": "mobile-application-development",
-   "inCv": false
+   "inCv": false,
+   "appId": ""
   },
   {
    "icon": "🔐",
@@ -314,7 +320,8 @@
    "meta": [],
    "links": [],
    "id": "cybersecurity-laboratories",
-   "inCv": false
+   "inCv": false,
+   "appId": ""
   }
  ],
  "contact": {

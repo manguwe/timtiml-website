@@ -1,7 +1,55 @@
 import type { Metadata } from 'next';
+import { formatDate } from '@/components/site/RichText';
 import { Section, SectionHeader } from '@/components/site/Section';
 import { getSite } from '@/lib/portfolio';
-import { STATUS_GROUPS } from '@/lib/site-content';
+import { STATUS_GROUPS, type Release } from '@/lib/site-content';
+
+const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1)} MB`;
+const dl = (u: string) => `${u}${u.includes('?') ? '&' : '?'}download=1`;
+
+/** Download box for an app project. It fills itself in whenever a new build is published automatically. */
+function AppDownload({ builds }: { builds: Release[] }) {
+  const [latest, ...older] = builds;
+  if (!latest) return <div className="app-box app-box-empty">📲 App download coming soon</div>;
+  return (
+    <div className="app-box">
+      <div className="app-box-head">
+        <div>
+          <div className="app-box-title">📲 Download the app</div>
+          <div className="app-box-meta">Version {latest.version} · {formatDate(latest.publishedAt.slice(0, 10))} · {mb(latest.size)}</div>
+        </div>
+        <a className="app-download-btn" href={dl(latest.url)} rel="noopener">⬇ Download {latest.platform === 'android' ? 'APK' : 'app'}</a>
+      </div>
+      {latest.notes && <p className="app-notes">{latest.notes}</p>}
+      {latest.platform === 'android' && (
+        <details className="app-details">
+          <summary>How to install on Android</summary>
+          <ol>
+            <li>Tap <strong>Download</strong> and open the file when it finishes.</li>
+            <li>If asked, allow your browser to <strong>install unknown apps</strong> (Settings → Apps → Special access).</li>
+            <li>Tap <strong>Install</strong>. Updating later? Just install the newer file over the old one — your data stays.</li>
+          </ol>
+        </details>
+      )}
+      {latest.sha256 && (
+        <details className="app-details">
+          <summary>Verify the download (SHA-256)</summary>
+          <code className="app-hash">{latest.sha256}</code>
+        </details>
+      )}
+      {older.length > 0 && (
+        <details className="app-details">
+          <summary>Earlier versions ({older.length})</summary>
+          <ul className="app-older">
+            {older.map((r) => (
+              <li key={r.id}><a href={dl(r.url)} rel="noopener">Version {r.version}</a> <span>· {formatDate(r.publishedAt.slice(0, 10))} · {mb(r.size)}</span></li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
 
 export const metadata: Metadata = {
   title: 'Projects & Innovations',
@@ -10,7 +58,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ProjectsPage() {
-  const { content } = await getSite();
+  const { content, releases } = await getSite();
   return (
     <Section id="projects">
       <SectionHeader label="Projects & Innovations">What I&apos;ve <span>Built</span></SectionHeader>
@@ -39,6 +87,7 @@ export default async function ProjectsPage() {
                         ))}
                       </ul>
                     )}
+                    {p.appId && <AppDownload builds={releases.filter((r) => r.app === p.appId)} />}
                     {p.meta.length > 0 && (
                       <div className="project-meta">
                         {p.meta.map((m) => (
