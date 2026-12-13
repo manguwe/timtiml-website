@@ -1,4 +1,4 @@
-import { fail, isAdmin, isVaultOpen, json } from '@/lib/server/admin-auth';
+import { fail, isAdmin, isVaultOpen, json, sameOrigin } from '@/lib/server/admin-auth';
 import { blobToken, NO_STORAGE_MESSAGE } from '@/lib/server/blob-token';
 import { cleanEntry, mask, newId, readVault, updateVault, VaultKeyError, type VaultEntry } from '@/lib/server/vault';
 
@@ -9,6 +9,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 /** Every vault call needs: logged in + vault opened with the password in the last 15 minutes. */
 function gate(req: Request): Response | null {
   if (!isAdmin(req)) return fail(401, 'Please log in.');
+  if (req.method !== 'GET' && !sameOrigin(req)) return fail(403, 'Blocked: this request did not come from the admin page.');
   if (!isVaultOpen(req)) return fail(403, 'The vault is locked. Enter your password to open it.', { locked: true });
   if (!blobToken()) return fail(503, NO_STORAGE_MESSAGE);
   return null;

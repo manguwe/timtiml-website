@@ -1,14 +1,15 @@
 import { revalidatePath } from 'next/cache';
 import { updateDoc } from '@/lib/portfolio';
 import { sanitizeContent } from '@/lib/site-content';
-import { fail, isAdmin, json } from '@/lib/server/admin-auth';
+import { adminWrite, fail, json } from '@/lib/server/admin-auth';
 import { blobToken, NO_STORAGE_MESSAGE } from '@/lib/server/blob-token';
 
 export const runtime = 'nodejs';
 
 /** Save all the site's editable text (hero, about, skills, projects, offers, contact…). */
 export async function PUT(req: Request) {
-  if (!isAdmin(req)) return fail(401, 'Please log in.');
+  const denied = adminWrite(req);
+  if (denied) return denied;
   if (!blobToken()) return fail(503, NO_STORAGE_MESSAGE);
   let body: { content?: unknown } = {};
   try {

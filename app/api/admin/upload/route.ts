@@ -2,8 +2,9 @@ import { put } from '@vercel/blob';
 import { revalidatePath } from 'next/cache';
 import { randomUUID } from 'node:crypto';
 import { deleteFiles, updateDoc, type DocCategory, type ItemKind, type PortfolioItem } from '@/lib/portfolio';
-import { fail, isAdmin, json } from '@/lib/server/admin-auth';
+import { adminWrite, fail, json } from '@/lib/server/admin-auth';
 import { blobToken, NO_STORAGE_MESSAGE } from '@/lib/server/blob-token';
+import { DECLARED, sniff } from '@/lib/server/sniff';
 
 export const runtime = 'nodejs';
 
@@ -34,7 +35,8 @@ const slug = (s: string) =>
 const clean = (v: FormDataEntryValue | null, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 export async function POST(req: Request) {
-  if (!isAdmin(req)) return fail(401, 'Please log in.');
+  const denied = adminWrite(req);
+  if (denied) return denied;
 
   let form: FormData;
   try {
@@ -48,6 +50,10 @@ export async function POST(req: Request) {
   if (!(file instanceof File) || file.size === 0) return fail(400, 'Please choose a file.');
   if (file.size > MAX_BYTES) return fail(413, 'That file is too big (4 MB maximum). Compress it and try again.');
   if (!ALLOWED[kind].includes(file.type)) return fail(415, kind === 'gallery' || kind === 'profile' || kind === 'post' ? 'Please upload a JPG, PNG, WebP or GIF picture.' : 'Please upload a PDF, Word, PowerPoint, Excel or image file.');
+
+  // The browser's claimed type can be faked — check the file's real contents match it.
+  const real = sniff(Buffer.from(await file.slice(0, 4096).arrayBuffer()));
+  if (!real || DECLARED[file.type] !== real) return fail(415, 'That file does not look like what it claims to be, so it was not saved.');
 
   const title = clean(form.get('title'), 100) || file.name.replace(/\.[^.]+$/, '').slice(0, 100);
   const note = clean(form.get('note'), 120);

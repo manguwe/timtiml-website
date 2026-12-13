@@ -1,8 +1,16 @@
 import type { NextConfig } from 'next';
+import { adminHeaders, securityHeaders } from './lib/security-headers';
 
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async headers() {
+    return [
+      { source: '/:path*', headers: securityHeaders() },
+      { source: '/admin/:path*', headers: adminHeaders },
+      { source: '/api/admin/:path*', headers: adminHeaders },
+    ];
+  },
   async redirects() {
     return [
       { source: '/index.html', destination: '/', permanent: true },

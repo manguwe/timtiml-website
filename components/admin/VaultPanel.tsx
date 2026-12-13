@@ -22,6 +22,8 @@ const kindLabel = (k: string) => KINDS.find((x) => x.value === k)?.label ?? k;
 export function VaultPanel() {
   const [state, setState] = useState<'checking' | 'locked' | 'open'>('checking');
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
+  const [twoFactor, setTwoFactor] = useState(false);
   const [rows, setRows] = useState<Row[]>([]);
   const [shown, setShown] = useState<Record<string, string>>({});
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -51,7 +53,10 @@ export function VaultPanel() {
   useEffect(() => {
     fetch('/api/admin/vault/unlock')
       .then((r) => r.json())
-      .then((d: { open?: boolean }) => (d.open ? load() : setState('locked')))
+      .then((d: { open?: boolean; twoFactor?: boolean }) => {
+        setTwoFactor(!!d.twoFactor);
+        return d.open ? load() : setState('locked');
+      })
       .catch(() => setState('locked'));
   }, [load]);
 
@@ -59,10 +64,11 @@ export function VaultPanel() {
     setMsg(null);
     setBusy(true);
     try {
-      const res = await fetch('/api/admin/vault/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
+      const res = await fetch('/api/admin/vault/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password, code }) });
       const d = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(d.error ?? 'Could not open the vault.');
       setPassword('');
+      setCode('');
       await load();
     } catch (e) {
       fail(e instanceof Error ? e.message : 'Could not open the vault.');
@@ -151,8 +157,10 @@ export function VaultPanel() {
       {state === 'locked' && (
         <div className="edit-card">
           <div className="edit-card-head"><strong>🔒 The vault is locked</strong></div>
+          {twoFactor && <p className="admin-hint">Use a fresh 6-digit code — if you just logged in, wait until the number in your app changes.</p>}
           <div className="auth-box">
             <input type="password" placeholder="Enter your admin password again" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && password && unlock()} />
+            {twoFactor && <input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6-digit code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} onKeyDown={(e) => e.key === 'Enter' && password && unlock()} />}
             <button type="button" disabled={busy || !password} onClick={unlock}>Open vault</button>
           </div>
           {msg && <p className={`admin-hint ${msg.ok ? 'admin-ok' : 'admin-error'}`}>{msg.text}</p>}

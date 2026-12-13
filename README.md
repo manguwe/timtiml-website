@@ -62,6 +62,10 @@ npm run dev                    # http://localhost:3000
 
 Node 20.9+ is required.
 
+## Security
+
+See **SECURITY.md** for what protects the site and a checklist for you. Highlights: login lockout that survives restarts, optional **two-factor login** (admin → Security tab), forged-request protection, upload content checks, security headers + Content-Security-Policy, an encrypted vault with a second password step, and weekly Dependabot updates.
+
 ## Good to know
 
 * Public pages are rendered fresh on every visit, so a save, upload or delete in the admin shows on the very next refresh (no waiting for a cache).

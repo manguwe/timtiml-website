@@ -46,6 +46,8 @@ export function ContactForm() {
         </div>
       ) : (
         <form onSubmit={onSubmit}>
+          {/* Spam trap: invisible to people, tempting to bots. Formspree discards messages where this is filled in. */}
+          <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp-field" />
           <div className="cf-field">
             <label className="cf-label" htmlFor="cf-name">Full Name</label>
             <input className="cf-input" id="cf-name" name="name" type="text" placeholder="Your name" required />

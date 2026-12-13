@@ -182,3 +182,5 @@ button.faq-q { width: 100%; background: none; border: none; color: inherit; font
 .app-hash { display: block; margin-top: 0.4rem; word-break: break-all; font-size: 0.72rem; color: var(--green); }
 .app-older { list-style: none; margin: 0.5rem 0 0; padding: 0; line-height: 1.9; }
 .app-older a { color: var(--cyan); }
+
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

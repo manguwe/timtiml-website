@@ -1,8 +1,10 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { lockStatus } from './lockout';
+import { twoFactorOn, verifyTotp } from './totp';
 
 const COOKIE = 'ttml_admin';
 const VAULT_COOKIE = 'ttml_vault';
-const TTL = 60 * 60 * 24 * 7; // admin login lasts 7 days
+const TTL = 60 * 60 * 24; // an admin login lasts 24 hours
 const VAULT_TTL = 60 * 15; // the vault re-locks itself after 15 minutes
 
 const secret = () => process.env.ADMIN_SECRET ?? '';
@@ -64,3 +66,39 @@ export function tooMany(key: string, max: number, windowMs: number): boolean {
 export const json = (data: unknown, status = 200, headers?: Record<string, string>) => Response.json(data, { status, headers });
 export const fail = (status: number, error: string, extra?: Record<string, unknown>) => Response.json({ error, ...extra }, { status });
 export const clientIp = (req: Request) => (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
+
+/** Browsers always say where a request came from. Anything state-changing that comes from another website is refused (CSRF). */
+export function sameOrigin(req: Request): boolean {
+  const site = req.headers.get('sec-fetch-site');
+  if (site && site !== 'same-origin' && site !== 'none') return false;
+  const origin = req.headers.get('origin');
+  if (!origin) return true; // non-browser callers (e.g. GitHub Actions) never carry a login cookie anyway
+  try {
+    return new URL(origin).host === (req.headers.get('x-forwarded-host') ?? req.headers.get('host'));
+  } catch {
+    return false;
+  }
+}
+
+/** Use at the top of every admin handler that changes something: must be logged in AND from our own pages. */
+export function adminWrite(req: Request): Response | null {
+  if (!isAdmin(req)) return fail(401, 'Please log in.');
+  if (!sameOrigin(req)) return fail(403, 'Blocked: this request did not come from the admin page.');
+  return null;
+}
+
+/** Password (+ 2-factor code when ADMIN_TOTP_SECRET is set), with a lockout that survives server restarts. */
+export async function checkCredentials(password: string, code: string): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+  const lock = await lockStatus();
+  if (lock.locked) return { ok: false, status: 429, error: `Too many wrong attempts. Locked for about ${Math.ceil(lock.retryAfterSec / 60)} more minute(s).` };
+  const clean = code.replace(/\s/g, '');
+  const passwordGood = passwordOk(password);
+  const codeGood = !twoFactorOn() || verifyTotp(clean, Date.now(), undefined, false); // look only — don't burn the code yet
+  // Same message for a wrong password and a wrong code, so a guesser learns nothing.
+  if (!passwordGood || !codeGood) return { ok: false, status: 401, error: twoFactorOn() ? 'Wrong password or code.' : 'Wrong password.' };
+  if (twoFactorOn()) verifyTotp(clean); // success: now mark this code as used (no second use)
+  return { ok: true };
+}
+
+/** A password shorter than 14 characters is easy to crack offline if the vault file is ever found. */
+export const secretIsWeak = () => secret().length < 14;

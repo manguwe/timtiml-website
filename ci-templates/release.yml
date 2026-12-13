@@ -7,6 +7,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# The workflow only needs to read your code. Secrets are never printed.
+permissions:
+  contents: read
+
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest

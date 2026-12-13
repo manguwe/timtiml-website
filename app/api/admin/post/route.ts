@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { deleteFiles, updateDoc, type Doc } from '@/lib/portfolio';
 import { sanitizePost } from '@/lib/site-content';
-import { fail, isAdmin, json } from '@/lib/server/admin-auth';
+import { adminWrite, fail, json } from '@/lib/server/admin-auth';
 import { blobToken, NO_STORAGE_MESSAGE } from '@/lib/server/blob-token';
 
 export const runtime = 'nodejs';
@@ -17,7 +17,8 @@ function dropOrphans(doc: Doc, removed: string[]): Doc {
 
 /** Create or edit a journal post. Body: { id?, title, date (YYYY-MM-DD), body, images: [urls from /api/admin/upload] }. */
 export async function POST(req: Request) {
-  if (!isAdmin(req)) return fail(401, 'Please log in.');
+  const denied = adminWrite(req);
+  if (denied) return denied;
   if (!blobToken()) return fail(503, NO_STORAGE_MESSAGE);
   let raw: { id?: unknown } & Record<string, unknown> = {};
   try {
@@ -49,7 +50,8 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  if (!isAdmin(req)) return fail(401, 'Please log in.');
+  const denied = adminWrite(req);
+  if (denied) return denied;
   const id = new URL(req.url).searchParams.get('id');
   if (!id) return fail(400, 'Bad request.');
   const removed: string[] = [];

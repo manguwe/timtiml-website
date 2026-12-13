@@ -1,0 +1,11 @@
+# Keeps the website's tools patched: GitHub opens a pull request when a security fix or update is available.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
