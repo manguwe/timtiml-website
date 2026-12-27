@@ -22,7 +22,7 @@ export async function GET(req: Request) {
     const releases = (await loadDoc()).releases.filter((r) => r.app === app).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
     const latest = releases[0];
     return json(
-      latest ? { latest: { version: latest.version, url: latest.url, notes: latest.notes, size: latest.size, sha256: latest.sha256, publishedAt: latest.publishedAt } } : { latest: null },
+      latest ? { latest: { version: latest.version, url: latest.url, notes: latest.notes, size: latest.size, sha256: latest.sha256, publishedAt: latest.publishedAt, build: latest.build ?? 0, minBuild: latest.minBuild ?? 0 } } : { latest: null },
       200,
       { 'Cache-Control': 'public, max-age=60' },
     );
@@ -70,13 +70,15 @@ export async function POST(req: Request) {
   const size = Number(b.size);
   const sha = text(b.sha256, 64).toLowerCase();
   const platform = PLATFORMS.includes(String(b.platform)) ? String(b.platform) : 'android';
+  const build = Math.max(0, Math.floor(Number(b.build) || 0));
+  const minBuild = Math.max(0, Math.floor(Number(b.minBuild) || 0));
   if (!/^[a-z0-9-]{1,40}$/.test(app)) return fail(400, 'app must be letters, numbers and dashes (e.g. tim-pos).');
   if (!version) return fail(400, 'version is required.');
   if (!Number.isFinite(size) || size <= 0 || size > 600 * 1024 * 1024) return fail(400, 'size is missing or too large.');
   if (sha && !/^[0-9a-f]{64}$/.test(sha)) return fail(400, 'sha256 must be 64 hex characters.');
   if (!(await isOurFile(url))) return fail(400, 'url must be a file uploaded to this site\'s Blob storage under portfolio/releases/.');
 
-  const release: Release = { id: randomUUID(), app, version, notes: text(b.notes, 2000), url, size: Math.round(size), sha256: sha, platform, publishedAt: new Date().toISOString() };
+  const release: Release = { id: randomUUID(), app, version, notes: text(b.notes, 2000), url, size: Math.round(size), sha256: sha, platform, publishedAt: new Date().toISOString(), ...(build ? { build } : {}), ...(minBuild ? { minBuild } : {}) };
   const removed: string[] = [];
   try {
     await updateDoc((doc) => {

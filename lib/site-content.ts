@@ -24,6 +24,8 @@ export interface Project {
 export interface Release {
   id: string; app: string; version: string; notes: string; url: string; size: number;
   sha256: string; platform: string; publishedAt: string;
+  /** Optional: the app's own build number, so the app can tell whether it is behind. minBuild = the oldest build still allowed (older ones must update). */
+  build?: number; minBuild?: number;
 }
 export interface Education { level: string; title: string; school: string; areas: string[] }
 export interface Offer { icon: string; title: string; text: string }
