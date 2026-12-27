@@ -1,49 +1,41 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { GalleryGrid } from '@/components/site/GalleryGrid';
 import { RichText, formatDate } from '@/components/site/RichText';
 import { Section, SectionHeader } from '@/components/site/Section';
 import { getSite } from '@/lib/portfolio';
-import { wa } from '@/lib/site';
+import { serviceSlug, wa } from '@/lib/site';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
 
-const QUICK = [
-  { icon: '👤', title: 'About Me', sub: 'Background, education & skills', href: '/about' },
-  { icon: '🚀', title: 'Projects', sub: "What I've built and I'm building", href: '/projects' },
-  { icon: '📓', title: 'Journal', sub: 'Updates and memories', href: '/journal' },
-  { icon: '📄', title: 'My CV', sub: 'View and export as PDF', href: '/cv' },
-  { icon: '💬', title: 'Contact', sub: 'Get in touch', href: '/contact' },
-];
-
 export default async function HomePage() {
   const { content, posts, portfolio } = await getSite();
-  const { hero, glance, offers, contact } = content;
-  const { profile, certificates } = portfolio;
+  const { business, offers, contact, projects, hero } = content;
+  const { profile, gallery } = portfolio;
+  const design = offers.items.find((o) => o.kind === 'design');
+  const featured = projects.filter((p) => p.status === 'Live' || p.status === 'In development').sort((a, b) => (a.status === 'Live' ? 0 : 1) - (b.status === 'Live' ? 0 : 1)).slice(0, 3);
   return (
     <>
       <section id="home">
         <div className="hero-inner">
           <div>
-            <div className="hero-tag">{hero.tag}</div>
+            <div className="hero-tag">Websites · Mobile Apps · Graphic Design</div>
             <div className="hero-name">
-              Anotida
-              <br />
-              <em>Manguwe</em>
+              <em>{business.name}</em>
             </div>
-            <p className="hero-tagline">{hero.tagline}</p>
-            <p className="hero-sub">{hero.sub}</p>
-            <Link className="btn btn-primary" href="/projects">View Projects</Link>
-            <Link className="btn btn-outline" href="/contact">Get in Touch</Link>
+            <p className="hero-headline">{business.headline}</p>
+            <p className="hero-sub">{business.sub}</p>
+            <Link className="btn btn-primary" href="/request">Request a quote</Link>
+            <Link className="btn btn-outline" href="/gallery">See our work</Link>
             <div className="hero-links">
-              {contact.github && <a className="social-btn" href={contact.github} target="_blank" rel="noopener noreferrer">🐙 GitHub</a>}
-              {contact.linkedin && <a className="social-btn" href={contact.linkedin} target="_blank" rel="noopener noreferrer">💼 LinkedIn</a>}
-              <Link className="social-btn" href="/cv">📄 Export my CV</Link>
+              {contact.whatsapp && <a className="social-btn" href={wa('Hello TIMTIML! I saw your website and I would like to talk.', contact.whatsapp)} target="_blank" rel="noopener noreferrer">💬 WhatsApp us</a>}
+              {contact.email && <a className="social-btn" href={`mailto:${contact.email}`}>✉️ Email us</a>}
             </div>
           </div>
           <div className={`hero-badge${profile ? ' has-photo' : ''}`}>
             {profile ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={profile.url} alt="Anotida Manguwe" />
+              <img src={profile.url} alt={business.name} />
             ) : (
               <div className="hero-badge-inner">
                 TIM
@@ -55,41 +47,92 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {glance.length > 0 && (
-        <Section id="glance">
-          <SectionHeader label="At a Glance">Who I <span>Am</span></SectionHeader>
-          <div className="history-grid">
-            {glance.map((g) => (
-              <div className="history-card" key={g.title}>
-                <div className="history-card-year">{g.year}</div>
-                <h3>{g.title}</h3>
-                <p>{g.text}</p>
-              </div>
-            ))}
-          </div>
-          <p className="home-more"><Link href="/about">Read more about me →</Link></p>
-        </Section>
-      )}
-
       {offers.items.length > 0 && (
-        <Section id="offer">
-          <SectionHeader label="Services">What I <span>Offer</span></SectionHeader>
+        <Section id="services">
+          <SectionHeader label="What We Do">Our <span>Services</span></SectionHeader>
           {offers.intro && <p className="about-text">{offers.intro}</p>}
           <div className="gd-cards">
             {offers.items.map((o) => (
-              <div className="gd-card" key={o.title}>
+              <div className="gd-card svc-card" key={o.title}>
                 <div className="gd-card-icon">{o.icon}</div>
                 <h4>{o.title}</h4>
                 <p>{o.text}</p>
+                <div className="svc-actions" style={{ marginTop: '1rem' }}>
+                  <Link className="btn btn-primary" href={`/request?service=${serviceSlug(o.title)}`}>Request this</Link>
+                </div>
               </div>
             ))}
           </div>
-          <p className="home-more">
-            <Link href="/contact">Let&apos;s talk about your idea →</Link>
-            {contact.whatsapp && <> · <a href={wa('Hi Anotida! I saw your website and I would like to talk.', contact.whatsapp)} target="_blank" rel="noopener noreferrer">Message me on WhatsApp</a></>}
-          </p>
+          <p className="home-more"><Link href="/services">See everything included →</Link></p>
         </Section>
       )}
+
+      {design && (
+        <Section id="design-showcase">
+          <SectionHeader label="Graphic Design">Posters &amp; <span>Designs</span></SectionHeader>
+          {gallery.length > 0 ? (
+            <>
+              <p className="about-text">A few of our designs. Click any picture to see it bigger.</p>
+              <GalleryGrid items={gallery.slice(0, 6)} />
+            </>
+          ) : (
+            <p className="about-text">Our design portfolio is being added — contact us to see examples.</p>
+          )}
+          <div className="cta-band">
+            <h3>Want a design like this?</h3>
+            <p>Tell us what you need — a poster, flyer, logo or social media graphic — and get a quote.</p>
+            <Link className="btn btn-primary" href={`/request?service=${serviceSlug(design.title)}`}>Request yours</Link>
+            <Link className="btn btn-outline" href="/gallery">Full portfolio</Link>
+          </div>
+        </Section>
+      )}
+
+      {business.steps.length > 0 && (
+        <Section id="process">
+          <SectionHeader label="How It Works">From idea to <span>delivery</span></SectionHeader>
+          <div className="history-grid">
+            {business.steps.map((s, i) => (
+              <div className="history-card" key={s.title}>
+                <div className="history-card-year">Step {i + 1}</div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {featured.length > 0 && (
+        <Section id="work">
+          <SectionHeader label="Our Work">Software we&apos;ve <span>built</span></SectionHeader>
+          <div className="history-grid">
+            {featured.map((p) => (
+              <div className="history-card" key={p.id}>
+                <div className="history-card-year">{p.status}</div>
+                <h3>{p.icon} {p.title}</h3>
+                <p>{p.desc.length > 170 ? `${p.desc.slice(0, 170)}…` : p.desc}</p>
+              </div>
+            ))}
+          </div>
+          <p className="home-more"><Link href="/projects">See all projects →</Link></p>
+        </Section>
+      )}
+
+      <Section id="founder">
+        <SectionHeader label="Who's Behind It">Meet the <span>founder</span></SectionHeader>
+        <div className="founder">
+          {profile && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={profile.url} alt="Anotida Manguwe" />
+          )}
+          <p>
+            <RichText text={business.founderNote} />
+            {hero.sub ? <><br /><br />{hero.sub}</> : null}
+            <br /><br />
+            <Link href="/about">About me →</Link> · <Link href="/cv">View my CV →</Link>
+          </p>
+        </div>
+      </Section>
 
       {posts.length > 0 && (
         <Section id="latest">
@@ -107,38 +150,13 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {certificates.length > 0 && (
-        <Section id="certs">
-          <SectionHeader label="Credentials">Certificates &amp; <span>Credentials</span></SectionHeader>
-          <div className="cert-cards-grid">
-            {certificates.slice(0, 6).map((c) => (
-              <div className="cert-card" key={c.id}>
-                <div className="cert-card-icon">{c.contentType.startsWith('image/') ? '🖼️' : '📕'}</div>
-                <div className="cert-card-title">{c.title}</div>
-                {c.note && <div className="cert-card-issuer">{c.note}</div>}
-                <a className="cert-open-btn" href={c.url} target="_blank" rel="noopener noreferrer">Open ↗</a>
-              </div>
-            ))}
-          </div>
-          <p className="home-more"><Link href="/documents">See all documents →</Link></p>
-        </Section>
-      )}
-
       <section className="qa-section">
-        <div className="qa-head">
-          <div className="qa-eyebrow">Explore More</div>
-          <p className="qa-lead">Where would you like to go next?</p>
-        </div>
-        <div className="qa-grid">
-          {QUICK.map((q) => (
-            <Link key={q.href} href={q.href} className="qa-btn">
-              {q.icon}
-              <br />
-              <strong>{q.title}</strong>
-              <br />
-              <span>{q.sub}</span>
-            </Link>
-          ))}
+        <div className="cta-band">
+          <h3>Ready to start your project?</h3>
+          <p>Send us a request and you&apos;ll get a clear plan and quote.</p>
+          <Link className="btn btn-primary" href="/request">Request a quote</Link>
+          {contact.whatsapp && <a className="btn btn-outline" href={wa('Hello TIMTIML! I would like to talk about a project.', contact.whatsapp)} target="_blank" rel="noopener noreferrer">WhatsApp us</a>}
+          {contact.email && <a className="btn btn-outline" href={`mailto:${contact.email}`}>Email us</a>}
         </div>
       </section>
     </>

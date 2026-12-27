@@ -1,16 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { STATUSES, type SiteContent } from '@/lib/site-content';
+import { SERVICE_KINDS, STATUSES, type SiteContent } from '@/lib/site-content';
 import { Card, Field, StringList, move, removeAt, setAt } from './fields';
 
-const TABS = ['Home', 'About', 'Education & Skills', 'What I Offer', 'Projects', 'Contact'] as const;
+const TABS = ['Business home', 'Services', 'About me', 'Education & Skills', 'Projects', 'Contact'] as const;
 type Tab = (typeof TABS)[number];
 
 /** Edits every piece of text on the public site. Nothing is live until you press "Save changes". */
 export function ContentEditor({ initial, onSaved }: { initial: SiteContent; onSaved: (c: SiteContent) => void }) {
   const [c, setC] = useState<SiteContent>(initial);
-  const [tab, setTab] = useState<Tab>('Home');
+  const [tab, setTab] = useState<Tab>('Business home');
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -51,27 +51,29 @@ export function ContentEditor({ initial, onSaved }: { initial: SiteContent; onSa
         ))}
       </div>
 
-      {tab === 'Home' && (
+      {tab === 'Business home' && (
         <>
-          <Field label="Line above your name" value={c.hero.tag} onChange={(v) => edit({ ...c, hero: { ...c.hero, tag: v } })} />
-          <Field label="Tagline" value={c.hero.tagline} onChange={(v) => edit({ ...c, hero: { ...c.hero, tagline: v } })} />
-          <Field label="Short intro" multiline value={c.hero.sub} onChange={(v) => edit({ ...c, hero: { ...c.hero, sub: v } })} />
-          <h3 className="admin-sub">“Who I am” cards</h3>
-          {c.glance.map((g, i) => (
-            <Card key={i} title={g.title || 'Card'} onRemove={() => edit({ ...c, glance: removeAt(c.glance, i) })}>
-              <div className="grid2">
-                <Field label="Small label" value={g.year} onChange={(v) => edit({ ...c, glance: setAt(c.glance, i, { ...g, year: v }) })} />
-                <Field label="Title" value={g.title} onChange={(v) => edit({ ...c, glance: setAt(c.glance, i, { ...g, title: v }) })} />
-              </div>
-              <Field label="Text" multiline value={g.text} onChange={(v) => edit({ ...c, glance: setAt(c.glance, i, { ...g, text: v }) })} />
+          <p className="admin-hint">This is the first thing visitors see on your business website.</p>
+          <Field label="Business name" value={c.business.name} onChange={(v) => edit({ ...c, business: { ...c.business, name: v } })} />
+          <Field label="Main headline" value={c.business.headline} onChange={(v) => edit({ ...c, business: { ...c.business, headline: v } })} />
+          <Field label="Short introduction" multiline value={c.business.sub} onChange={(v) => edit({ ...c, business: { ...c.business, sub: v } })} />
+          <Field label="About the founder (one or two sentences)" multiline value={c.business.founderNote} onChange={(v) => edit({ ...c, business: { ...c.business, founderNote: v } })} hint="Use **double stars** for bold." />
+          <h3 className="admin-sub">“How it works” steps</h3>
+          {c.business.steps.map((st, i) => (
+            <Card key={i} title={`Step ${i + 1}: ${st.title || ''}`} onRemove={() => edit({ ...c, business: { ...c.business, steps: removeAt(c.business.steps, i) } })} onUp={() => edit({ ...c, business: { ...c.business, steps: move(c.business.steps, i, -1) } })} onDown={() => edit({ ...c, business: { ...c.business, steps: move(c.business.steps, i, 1) } })}>
+              <Field label="Title" value={st.title} onChange={(v) => edit({ ...c, business: { ...c.business, steps: setAt(c.business.steps, i, { ...st, title: v }) } })} />
+              <Field label="Text" multiline value={st.text} onChange={(v) => edit({ ...c, business: { ...c.business, steps: setAt(c.business.steps, i, { ...st, text: v }) } })} />
             </Card>
           ))}
-          {c.glance.length < 6 && <button type="button" className="mini ghost" onClick={() => edit({ ...c, glance: [...c.glance, { year: '', title: 'New card', text: '' }] })}>+ Add card</button>}
+          {c.business.steps.length < 6 && <button type="button" className="mini ghost" onClick={() => edit({ ...c, business: { ...c.business, steps: [...c.business.steps, { title: 'New step', text: '' }] } })}>+ Add step</button>}
         </>
       )}
 
-      {tab === 'About' && (
+      {tab === 'About me' && (
         <>
+          <Field label="Your professional line (shown on your CV and About page)" value={c.hero.tag} onChange={(v) => edit({ ...c, hero: { ...c.hero, tag: v } })} />
+          <Field label="Personal tagline" value={c.hero.tagline} onChange={(v) => edit({ ...c, hero: { ...c.hero, tagline: v } })} />
+          <Field label="Personal intro (shown under “Meet the founder”)" multiline value={c.hero.sub} onChange={(v) => edit({ ...c, hero: { ...c.hero, sub: v } })} />
           <StringList label="About paragraphs" multiline items={c.about.paragraphs} onChange={(v) => edit({ ...c, about: { ...c.about, paragraphs: v } })} addLabel="+ Add paragraph" hint="The first paragraph is highlighted. Use **double stars** to make a word bold." />
           <Field label="Motto" value={c.about.motto} onChange={(v) => edit({ ...c, about: { ...c.about, motto: v } })} />
           <Field label="How I think about technology" multiline value={c.about.philosophy} onChange={(v) => edit({ ...c, about: { ...c.about, philosophy: v } })} />
@@ -107,19 +109,29 @@ export function ContentEditor({ initial, onSaved }: { initial: SiteContent; onSa
         </>
       )}
 
-      {tab === 'What I Offer' && (
+      {tab === 'Services' && (
         <>
+          <p className="admin-hint">These appear on the home page, the Services page and in the quote form. The <strong>type</strong> decides which extra questions the quote form asks.</p>
           <Field label="Intro sentence" multiline value={c.offers.intro} onChange={(v) => edit({ ...c, offers: { ...c.offers, intro: v } })} />
           {c.offers.items.map((o, i) => (
-            <Card key={i} title={o.title || 'Offer'} onRemove={() => edit({ ...c, offers: { ...c.offers, items: removeAt(c.offers.items, i) } })} onUp={() => edit({ ...c, offers: { ...c.offers, items: move(c.offers.items, i, -1) } })} onDown={() => edit({ ...c, offers: { ...c.offers, items: move(c.offers.items, i, 1) } })}>
+            <Card key={i} title={`${o.icon} ${o.title || 'Service'}`} onRemove={() => confirm(`Delete “${o.title}”?`) && edit({ ...c, offers: { ...c.offers, items: removeAt(c.offers.items, i) } })} onUp={() => edit({ ...c, offers: { ...c.offers, items: move(c.offers.items, i, -1) } })} onDown={() => edit({ ...c, offers: { ...c.offers, items: move(c.offers.items, i, 1) } })}>
               <div className="grid2">
                 <Field label="Icon (an emoji)" value={o.icon} onChange={(v) => edit({ ...c, offers: { ...c.offers, items: setAt(c.offers.items, i, { ...o, icon: v }) } })} />
-                <Field label="Title" value={o.title} onChange={(v) => edit({ ...c, offers: { ...c.offers, items: setAt(c.offers.items, i, { ...o, title: v }) } })} />
+                <Field label="Name" value={o.title} onChange={(v) => edit({ ...c, offers: { ...c.offers, items: setAt(c.offers.items, i, { ...o, title: v }) } })} />
+              </div>
+              <div className="field">
+                <label>Type (decides the quote-form questions)</label>
+                <select value={o.kind} onChange={(e) => edit({ ...c, offers: { ...c.offers, items: setAt(c.offers.items, i, { ...o, kind: e.target.value as typeof o.kind }) } })}>
+                  {SERVICE_KINDS.map((k) => (
+                    <option key={k} value={k}>{{ web: 'Website', app: 'Mobile app', design: 'Graphic design', other: 'Other' }[k]}</option>
+                  ))}
+                </select>
               </div>
               <Field label="Description" multiline value={o.text} onChange={(v) => edit({ ...c, offers: { ...c.offers, items: setAt(c.offers.items, i, { ...o, text: v }) } })} />
+              <StringList label="What's included (bullet points)" items={o.points} onChange={(v) => edit({ ...c, offers: { ...c.offers, items: setAt(c.offers.items, i, { ...o, points: v }) } })} addLabel="+ Add point" />
             </Card>
           ))}
-          <button type="button" className="mini ghost" onClick={() => edit({ ...c, offers: { ...c.offers, items: [...c.offers.items, { icon: '✨', title: 'New service', text: '' }] } })}>+ Add something I offer</button>
+          <button type="button" className="mini ghost" onClick={() => edit({ ...c, offers: { ...c.offers, items: [...c.offers.items, { icon: '✨', title: 'New service', kind: 'other', text: '', points: [] }] } })}>+ Add a service</button>
         </>
       )}
 
@@ -167,9 +179,11 @@ export function ContentEditor({ initial, onSaved }: { initial: SiteContent; onSa
       {tab === 'Contact' && (
         <>
           <div className="grid2">
-            <Field label="Email" value={c.contact.email} onChange={(v) => edit({ ...c, contact: { ...c.contact, email: v } })} />
+            <Field label="Business email (quote requests and contact go here)" value={c.contact.email} onChange={(v) => edit({ ...c, contact: { ...c.contact, email: v } })} />
             <Field label="Phone (as shown)" value={c.contact.phone} onChange={(v) => edit({ ...c, contact: { ...c.contact, phone: v } })} />
-            <Field label="WhatsApp number (digits only, with country code)" value={c.contact.whatsapp} onChange={(v) => edit({ ...c, contact: { ...c.contact, whatsapp: v } })} />
+            <Field label="Business WhatsApp number (digits only, with country code)" value={c.contact.whatsapp} onChange={(v) => edit({ ...c, contact: { ...c.contact, whatsapp: v } })} />
+            <Field label="2nd WhatsApp number (optional, digits only)" value={c.contact.whatsapp2} onChange={(v) => edit({ ...c, contact: { ...c.contact, whatsapp2: v } })} />
+            <Field label="2nd number as shown (optional)" value={c.contact.phone2} onChange={(v) => edit({ ...c, contact: { ...c.contact, phone2: v } })} />
             <Field label="Location" value={c.contact.location} onChange={(v) => edit({ ...c, contact: { ...c.contact, location: v } })} />
             <Field label="GitHub link" value={c.contact.github} onChange={(v) => edit({ ...c, contact: { ...c.contact, github: v } })} />
             <Field label="LinkedIn link" value={c.contact.linkedin} onChange={(v) => edit({ ...c, contact: { ...c.contact, linkedin: v } })} />

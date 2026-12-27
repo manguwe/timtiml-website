@@ -56,8 +56,8 @@ export function Nav() {
         <button id="theme-toggle" className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme" title="Toggle theme">
           {light ? '☀️' : '🌙'}
         </button>
-        <Link id="cv-btn" className="cv-btn" href="/cv" title="View and export my CV">
-          📄 CV
+        <Link id="cv-btn" className="cv-btn" href="/request" title="Request a quote">
+          💬 Get a quote
         </Link>
       </div>
       <button className="hamburger" id="hamburger" aria-label="Menu" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }}>

@@ -13,12 +13,12 @@ export const CSP = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${BLOB} ${GA}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://formspree.io ${GA}`,
+  `connect-src 'self' ${GA}`,
   "frame-src 'none'",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self' https://formspree.io",
+  "form-action 'self'",
   'upgrade-insecure-requests',
 ].join('; ');
 

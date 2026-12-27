@@ -13,7 +13,7 @@
 | Someone embeds/frames the site, sniffs files, downgrades to HTTP | `X-Frame-Options`, `frame-ancestors`, `nosniff`, HSTS and a strict Referrer/Permissions policy are sent with every page. |
 | Stored secrets read from storage | The vault is **encrypted** (AES-256-GCM) with a key made from your password; it is never mixed with public site data. |
 | Fake app builds being published | Only GitHub Actions with `RELEASE_TOKEN` can add a build, and only files inside your own storage's `portfolio/releases/` folder are accepted. |
-| Spam through the contact form | Invisible spam trap + Formspree filtering. |
+| Spam / abuse of forms | There is no form that sends data to the site: quote requests open the visitor's own WhatsApp or email app, so there is nothing to spam or exploit. |
 | Out-of-date tools with known holes | Dependabot opens weekly update pull requests (`.github/dependabot.yml`). |
 
 ## Your checklist (things only you can do)

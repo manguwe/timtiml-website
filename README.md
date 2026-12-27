@@ -1,7 +1,15 @@
-# TIMTIML — personal CV website
+# TIMTIML — business website + personal CV
 
 Anotida Manguwe's personal CV site. **Next.js + React + TypeScript** on **Vercel**. No database, no email service, no accounts.
 Everything visitors see can be edited from **/admin** — no code.
+
+## Business site
+
+The home page now advertises TIMTIML's services: **website development, mobile app development, graphic design and IT help**, with a design showcase (your uploaded posters), a "how it works" section, featured software projects and a founder section. Your personal pages (About, CV, Projects, Journal, certificates) are all still there.
+
+* **Request a quote** (`/request`): a short form with extra questions for each kind of service (design, website, app). The visitor chooses **WhatsApp** (your business number, or a second number if you add one), **email**, or **Copy** — their own WhatsApp / email app opens with everything written. There is no contact form, nothing is stored on the site, and no EmailJS/Formspree/servers to configure.
+* **Contact page**: direct buttons for WhatsApp, a call, email and your social links.
+* Change the business text, services (with bullet points and which quote-form questions they use), "how it works" steps, business email and WhatsApp numbers in `/admin → Website text` (tabs: Business home · Services · About me · Education & Skills · Projects · Contact).
 
 ## What's on the site
 
@@ -73,5 +81,4 @@ See **SECURITY.md** for what protects the site and a checklist for you. Highligh
 * Starting text lives in `data/content.json`. Once you save from the admin, your edited version is used instead.
 * Uploads are stored in Vercel Blob. Pictures are shrunk in your browser before uploading; documents can be up to 4 MB.
 * Anything typed in the admin is shown as plain text (never as code), links must start with `https://`, and over-long text is trimmed.
-* The Contact form sends to your inbox through Formspree (set in `lib/site.ts`).
 * The admin password is checked on the server; after 8 wrong attempts it pauses for 10 minutes.

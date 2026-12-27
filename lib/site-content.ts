@@ -24,16 +24,19 @@ export interface Project {
 export interface Release {
   id: string; app: string; version: string; notes: string; url: string; size: number;
   sha256: string; platform: string; publishedAt: string;
-  /** Optional: the app's own build number, so the app can tell whether it is behind. minBuild = the oldest build still allowed (older ones must update). */
-  build?: number; minBuild?: number;
 }
 export interface Education { level: string; title: string; school: string; areas: string[] }
-export interface Offer { icon: string; title: string; text: string }
+export const SERVICE_KINDS = ['web', 'app', 'design', 'other'] as const;
+export type ServiceKind = (typeof SERVICE_KINDS)[number];
+export interface Offer { icon: string; title: string; text: string; points: string[]; kind: ServiceKind }
+export interface Step { title: string; text: string }
+export interface Business { name: string; headline: string; sub: string; steps: Step[]; founderNote: string }
 export interface Contact {
-  email: string; phone: string; whatsapp: string; location: string;
+  email: string; phone: string; whatsapp: string; whatsapp2: string; phone2: string; location: string;
   github: string; linkedin: string; telegram: string; instagram: string; facebook: string; threads: string; whatsappChannel: string;
 }
 export interface SiteContent {
+  business: Business;
   hero: { tag: string; tagline: string; sub: string };
   glance: { year: string; title: string; text: string }[];
   about: { paragraphs: string[]; motto: string; philosophy: string; approach: string[] };
@@ -64,9 +67,15 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 export function sanitizeContent(input: unknown, base: SiteContent = DEFAULT_CONTENT): SiteContent {
   const r = obj(input);
   const has = (k: string) => k in r;
-  const hero = obj(r.hero), about = obj(r.about), career = obj(r.career), offers = obj(r.offers), contact = obj(r.contact);
+  const biz = obj(r.business), hero = obj(r.hero), about = obj(r.about), career = obj(r.career), offers = obj(r.offers), contact = obj(r.contact);
   const used = new Set<string>();
   return {
+    business: has('business')
+      ? {
+          name: str(biz.name, 60) || 'TIMTIML', headline: str(biz.headline, 200), sub: str(biz.sub, 500), founderNote: str(biz.founderNote, 400),
+          steps: list(biz.steps, 6, (x) => { const t = obj(x); const title = str(t.title, 80); return title ? { title, text: str(t.text, 300) } : null; }),
+        }
+      : base.business,
     hero: has('hero')
       ? { tag: str(hero.tag, 120), tagline: str(hero.tagline, 160), sub: str(hero.sub, 500) }
       : base.hero,
@@ -85,7 +94,7 @@ export function sanitizeContent(input: unknown, base: SiteContent = DEFAULT_CONT
     interests: has('interests') ? strList(r.interests, 30, 60) : base.interests,
     career: has('career') ? { text: str(career.text, 600), objective: str(career.objective, 800) } : base.career,
     offers: has('offers')
-      ? { intro: str(offers.intro, 300), items: list(offers.items, 12, (x) => { const o = obj(x); const title = str(o.title, 80); return title ? { icon: str(o.icon, 8) || '✨', title, text: str(o.text, 400) } : null; }) }
+      ? { intro: str(offers.intro, 300), items: list(offers.items, 12, (x) => { const o = obj(x); const title = str(o.title, 80); return title ? { icon: str(o.icon, 8) || '✨', title, text: str(o.text, 400), points: strList(o.points, 10, 120), kind: (SERVICE_KINDS as readonly string[]).includes(String(o.kind)) ? (o.kind as ServiceKind) : 'other' } : null; }) }
       : base.offers,
     projects: has('projects')
       ? list(r.projects, 40, (x) => {
@@ -103,7 +112,7 @@ export function sanitizeContent(input: unknown, base: SiteContent = DEFAULT_CONT
       : base.projects,
     contact: has('contact')
       ? {
-          email: str(contact.email, 120), phone: str(contact.phone, 40), whatsapp: str(contact.whatsapp, 20).replace(/\D/g, ''), location: str(contact.location, 80),
+          email: str(contact.email, 120), phone: str(contact.phone, 40), whatsapp: str(contact.whatsapp, 20).replace(/\D/g, ''), whatsapp2: str(contact.whatsapp2, 20).replace(/\D/g, ''), phone2: str(contact.phone2, 40), location: str(contact.location, 80),
           github: url(contact.github), linkedin: url(contact.linkedin), telegram: url(contact.telegram), instagram: url(contact.instagram),
           facebook: url(contact.facebook), threads: url(contact.threads), whatsappChannel: url(contact.whatsappChannel),
         }

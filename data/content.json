@@ -149,22 +149,54 @@
   "objective": "I am an ICT student who actively develops practical solutions, explores emerging technologies and takes part in innovation — continuously building towards a career in software engineering and cybersecurity."
  },
  "offers": {
-  "intro": "Here is what I can help with — get in touch to talk about your idea.",
+  "intro": "Everything your business needs to look professional and work smoothly online. Pick a service and request a quote.",
   "items": [
    {
-    "icon": "💻",
-    "title": "Web & App Development",
-    "text": "Responsive websites and web applications built to solve a practical problem — from idea to a live, working product."
+    "icon": "🌐",
+    "title": "Website Development",
+    "kind": "web",
+    "text": "Fast, mobile-friendly websites that present your business well and make it easy for customers to contact you.",
+    "points": [
+     "Business, organisation and personal websites",
+     "Online shops and booking pages",
+     "Landing pages for campaigns and events",
+     "Easy to update, with hosting and domain help"
+    ]
+   },
+   {
+    "icon": "📱",
+    "title": "Mobile App Development",
+    "kind": "app",
+    "text": "Android apps that solve a real problem for your customers or your team, from idea to a working product.",
+    "points": [
+     "Apps for businesses, schools and communities",
+     "Point-of-sale, stock and business tools",
+     "Login, notifications and online sync",
+     "Publishing and updates handled for you"
+    ]
    },
    {
     "icon": "🎨",
     "title": "Graphic Design",
-    "text": "Posters, flyers and visual designs that communicate clearly and look professional."
+    "kind": "design",
+    "text": "Posters and visuals that grab attention and communicate clearly — see examples below and request yours.",
+    "points": [
+     "Posters and flyers for events and promotions",
+     "Logos and brand identity",
+     "Social media graphics",
+     "Invitations, banners and business cards"
+    ]
    },
    {
-    "icon": "🧑‍💻",
-    "title": "Programming & Tech Help",
-    "text": "Patient help with programming, databases and IT concepts for students and beginners."
+    "icon": "🛠️",
+    "title": "IT Help & Training",
+    "kind": "other",
+    "text": "Practical help with technology: set-up, basic network and security advice, and patient coaching in programming.",
+    "points": [
+     "IT set-up and troubleshooting",
+     "Basic network and cyber-security advice",
+     "One-to-one programming coaching"
+    ]
    }
   ]
  },
@@ -335,6 +367,32 @@
   "instagram": "https://instagram.com/timtiml",
   "facebook": "https://www.facebook.com/anotida.manguwe.9",
   "threads": "https://www.threads.net/@timtiml",
-  "whatsappChannel": "https://whatsapp.com/channel/0029VbAZUgU0lwgr2D5i3b1c"
+  "whatsappChannel": "https://whatsapp.com/channel/0029VbAZUgU0lwgr2D5i3b1c",
+  "whatsapp2": "",
+  "phone2": ""
+ },
+ "business": {
+  "name": "TIMTIML",
+  "headline": "Websites, mobile apps & graphic design — built for your business.",
+  "sub": "We turn your idea into a professional website, a working mobile app or eye-catching designs. Tell us what you need, get a clear quote, and we handle the rest.",
+  "steps": [
+   {
+    "title": "Tell us what you need",
+    "text": "Fill in the short request form. It opens WhatsApp or your email with everything filled in."
+   },
+   {
+    "title": "Get a clear plan & quote",
+    "text": "We reply with what we will deliver, how long it takes and what it costs — before any work starts."
+   },
+   {
+    "title": "We design & build",
+    "text": "You see progress and give feedback along the way, so the result is what you actually wanted."
+   },
+   {
+    "title": "Delivery & support",
+    "text": "We hand over your finished work and stay available for changes, updates and questions."
+   }
+  ],
+  "founderNote": "TIMTIML is run by Anotida Manguwe, an ICT student at Eden University who builds real software — from live apps to business tools."
  }
 }

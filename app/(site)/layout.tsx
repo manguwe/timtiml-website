@@ -15,27 +15,27 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: 'Anotida Manguwe | ICT Student, Software Developer & Student Innovator',
-    template: '%s | Anotida Manguwe',
+    default: 'TIMTIML | Website, Mobile App & Graphic Design Services',
+    template: '%s | TIMTIML',
   },
   description:
-    'Anotida Manguwe (timtiml) — BSc ICT student at Eden University, Zambia. Building practical software and growing towards a career in software engineering and cybersecurity.',
+    'TIMTIML builds professional websites, mobile apps and graphic designs for businesses and organisations. Request a quote by WhatsApp or email.',
   keywords: [
-    'Anotida Manguwe', 'timtiml', 'ICT student Zambia', 'Eden University', 'software developer', 'student innovator',
-    'cybersecurity', 'Campus Crib', 'full-stack development',
+    'website development', 'mobile app development', 'graphic design', 'poster design', 'logo design', 'web developer Zambia',
+    'app developer Zambia', 'TIMTIML', 'Anotida Manguwe',
   ],
   authors: [{ name: 'Anotida Manguwe' }],
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
     url: SITE.url,
-    title: 'Anotida Manguwe | ICT Student & Software Developer',
-    description: 'Building ideas into practical technology solutions. ICT student, software developer and student innovator from Zambia.',
+    title: 'TIMTIML | Websites, Mobile Apps & Graphic Design',
+    description: 'Professional websites, mobile apps and designs for your business. Request a quote today.',
   },
   twitter: {
     card: 'summary',
-    title: 'Anotida Manguwe',
-    description: 'ICT student, software developer and student innovator from Zambia.',
+    title: 'TIMTIML',
+    description: 'Websites, mobile apps & graphic design for your business.',
   },
   icons: { icon: '/img1.png' },
 };

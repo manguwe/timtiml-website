@@ -7,8 +7,6 @@ export const SITE = {
   whatsappDisplay: '+260 768 648 291',
   email: 'anotida30manguwe12@gmail.com',
   gaId: 'G-GZ0V0S0DWT',
-  /** Contact form endpoint (Formspree) — sends messages to your inbox. */
-  formspree: 'https://formspree.io/f/mdablpde',
   links: {
     telegram: 'https://t.me/timtiml',
     linkedin: 'https://www.linkedin.com/in/timtiml/',
@@ -22,16 +20,21 @@ export const SITE = {
 
 export const NAV_LINKS = [
   { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
+  { label: 'Portfolio', href: '/gallery' },
   { label: 'Projects', href: '/projects' },
-  { label: 'Journal', href: '/journal' },
-  { label: 'Gallery', href: '/gallery' },
-  { label: 'Documents', href: '/documents' },
+  { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ] as const;
+
+/** Pages that exist but are not in the main menu (footer / links) — still listed in the sitemap. */
+export const EXTRA_PAGES = ['/request', '/journal', '/documents', '/cv'] as const;
 
 /** Build a wa.me link. Message text is plain text — encoding is handled here, once. */
 export function wa(text?: string | null, number: string = SITE.whatsapp): string {
   const base = `https://wa.me/${number}`;
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
+
+/** URL-friendly id of a service, e.g. "Graphic Design" → "graphic-design" (used by /request?service=…). */
+export const serviceSlug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
